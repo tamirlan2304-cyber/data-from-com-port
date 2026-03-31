@@ -1,6 +1,7 @@
 # System imports
 import os
 from datetime import datetime
+from pathlib import Path
 
 # External imports
 import numpy as np
@@ -8,7 +9,7 @@ from serial import SerialException
 
 # User imports
 from decoding import DecoderProtocol, GyronavtDecoder, GyronavtData
-from byte_source import BytesSource, ComPortSetting, FileSourceSetting
+from byte_source import BytesSource, BytesSourceFactory, ComPortSetting, FileSourceSetting
 from plotting import Plotter, CanvasConfig, color_scheme
 from frequency_analysis import FrequencyAnalyser
 from utils import float_to_csv_format, confirm_from_console
@@ -21,23 +22,8 @@ from utils import float_to_csv_format, confirm_from_console
 N = 5000
 
 # Директория для сохранения полученных графиков
-save_dir = './results'
-
-try:
-    os.mkdir(f'{save_dir}')
-except FileExistsError:
-    pass
-
-try:
-    os.mkdir(f'{save_dir}/{str(datetime.now().date())}')
-except FileExistsError:
-    pass
-except Exception as err:
-    print(err)
-    exit(1)
-
-save_dir += f'/{str(datetime.now().date())}'
-save_dir = os.path.normpath(save_dir)
+save_dir = Path(__file__).resolve().parent / 'results' / str(datetime.now().date())
+save_dir.mkdir(parents=True, exist_ok=True)
 
 
 #############################################
@@ -46,20 +32,22 @@ save_dir = os.path.normpath(save_dir)
 
 print('# -----------------------------------------')
 
-bytes_source: BytesSource
+bytes_source_factory: BytesSourceFactory
 bytes_source_num = int(input('Выберите тип источника данных:\n'
                              '| 1. COM-порт\n'
                              '| 2. Записанный log файл\n'
                              '--> '))
 print()
 if bytes_source_num == 1:
-    bytes_source = ComPortSetting().get_bytes_source()
+    bytes_source_factory = ComPortSetting()
 elif bytes_source_num == 2:
-    bytes_source = FileSourceSetting().get_bytes_source()
+    bytes_source_factory = FileSourceSetting()
 else:
     print('❌ Ошибка ввода')
     exit(1)
 
+bytes_source_factory.configure_source()
+bytes_source = bytes_source_factory.get_bytes_source()
 
 decoder: DecoderProtocol[GyronavtData] = GyronavtDecoder()
 
@@ -243,7 +231,7 @@ analyser.canvas.save_figure(f'{save_dir}/mag_freq_analysis.png')
 
 print('📥 Сохранение данных в csv файл')
 
-csv_file = f'{save_dir}/Записанные данные.csv'
+csv_file = save_dir / 'Записанные данные.csv'
 decoder.save_received_data(csv_file)
 
 #############################################

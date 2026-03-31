@@ -1,5 +1,6 @@
 # System imports
 from typing import Protocol, TypeVar
+from pathlib import Path
 
 # External imports
 
@@ -22,4 +23,4 @@ class DecoderProtocol(Protocol[T]):
 
     def byte_processing(self, bt: bytes) -> None: ...
 
-    def save_received_data(self, filename: str) -> None: ...
+    def save_received_data(self, filename: str | Path) -> None: ...

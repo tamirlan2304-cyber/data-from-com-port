@@ -1,11 +1,12 @@
 # System imports
 import os
 import io
+from typing import Optional
 
 # External imports
 
 # User imports
-from .bytes_source import BytesSource
+from .bytes_source import BytesSource, BytesSourceFactory
 from utils import get_cache, save_cache, confirm_from_console
 
 #########################
@@ -28,10 +29,12 @@ class FileSource(BytesSource):
 
 
 # Класс для настройки FileSource
-class FileSourceSetting:
-    _filename: str
-
+class FileSourceSetting(BytesSourceFactory):
     def __init__(self):
+        self._filename: Optional[str] = None
+        self._cached: dict[str, ...] = {}
+
+    def configure_source(self):
         self._cache_data = get_cache()
 
         try:

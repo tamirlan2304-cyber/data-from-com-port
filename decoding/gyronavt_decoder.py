@@ -1,5 +1,6 @@
 # System imports
 from enum import Enum
+from pathlib import Path
 
 # External imports
 import numpy as np
@@ -49,7 +50,7 @@ class GyronavtDecoder:
             f'| Среднее абсолютное значение магнитной напряженности:    {np.mean([np.sqrt(values.mag.x_coord**2 + values.mag.y_coord**2 + values.mag.z_coord**2) for values in self.received_data]):.9f} нТл\n'
         )
 
-    def save_received_data(self, filename: str) -> None:
+    def save_received_data(self, filename: str | Path) -> None:
         with open(filename, 'w') as file:
             # Запишем заголовки в файл
             file.write('Index Time Acc_X Acc_Y Acc_Z Gyro_X Gyro_Y Gyro_Z Mag_X Mag_Y Mag_Z\n')

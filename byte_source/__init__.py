@@ -7,7 +7,7 @@ __author__ = 'Tamirlan Galeev'
 
 # --------------------------------------------------------
 
-from .bytes_source import BytesSource
+from .bytes_source import BytesSource, BytesSourceFactory
 from .com_port import ComPortSetting
 from .file_source import FileSourceSetting
 
@@ -15,6 +15,7 @@ from .file_source import FileSourceSetting
 
 __all__ = [
     'BytesSource',
+    'BytesSourceFactory',
     'ComPortSetting',
     'FileSourceSetting',
 ]

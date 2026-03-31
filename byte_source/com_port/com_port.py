@@ -1,10 +1,11 @@
 # System imports
 import serial
+from typing import Optional
 
 # External imports
 
 # User imports
-from byte_source.bytes_source import BytesSource
+from byte_source.bytes_source import BytesSource, BytesSourceFactory
 from utils import get_cache, save_cache, confirm_from_console
 from .utils import get_ComPorts
 
@@ -41,11 +42,14 @@ class ComPort(BytesSource):
 
 
 # Класс для настройки ComPort
-class ComPortSetting:
-    _port_name: str
-    _baudrate: int
-
+class ComPortSetting(BytesSourceFactory):
     def __init__(self):
+        self._port_name: Optional[str] = None
+        self._baudrate: Optional[int] = None
+        self._cache_data: dict[str, ...] = {}
+        self._ports: dict[str, ...] = {}
+
+    def configure_source(self):
         self._ports = get_ComPorts()        # Список подключённых портов
         self._cache_data = get_cache()      # Сохранённый кэш
 
