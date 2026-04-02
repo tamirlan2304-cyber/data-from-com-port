@@ -9,7 +9,9 @@ from serial import SerialException
 
 # User imports
 from decoding import DecoderProtocol, GyronavtDecoder, GyronavtData
-from byte_source import BytesSource, BytesSourceFactory, ComPortSetting, FileSourceSetting
+from byte_source import BytesSource, BytesSourceFactory, ReadError
+from byte_source.com_port import ComPortSetting
+from byte_source.file_source import FileSourceSetting
 from plotting import Plotter, CanvasConfig, color_scheme
 from frequency_analysis import FrequencyAnalyser
 from utils import float_to_csv_format, confirm_from_console

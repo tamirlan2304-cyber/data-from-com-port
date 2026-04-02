@@ -6,10 +6,10 @@ from typing import Optional
 
 # User imports
 from config import config
+from utils import confirm_from_console
 from byte_source.bytes_source import BytesSource, BytesSourceFactory
-from utils import get_cache, save_cache, confirm_from_console
-from .utils import get_ComPorts
-
+from byte_source.com_port.com_port_error import ComPortReadError
+from byte_source.com_port.utils import get_ComPorts
 
 #########################
 
@@ -30,6 +30,7 @@ class ComPort(BytesSource):
         except Exception as err:
             print('❌ Ошибка подключения. Подробная информация:')
             print(err)
+            raise ComPortReadError(f"Ошибка com порта: {err}", err)
 
     def cleanup(self):
         """ Завершение работы порта """
@@ -39,7 +40,10 @@ class ComPort(BytesSource):
             pass
 
     def read_byte(self) -> bytes:
-        return self._port.read(1)
+        try:
+            return self._port.read(1)
+        except (serial.SerialException, serial.SerialTimeoutException) as err:
+            raise ComPortReadError(f"Ошибка com порта: {err}", err)
 
 
 # Класс для настройки ComPort

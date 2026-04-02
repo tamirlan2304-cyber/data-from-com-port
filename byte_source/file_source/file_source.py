@@ -7,13 +7,14 @@ from pathlib import Path
 # External imports
 
 # User imports
-from .bytes_source import BytesSource, BytesSourceFactory
-from utils import get_cache, save_cache, confirm_from_console
 from config import config
+from utils import confirm_from_console
+from byte_source.bytes_source import BytesSource, BytesSourceFactory
+from byte_source.file_source.file_source_error import FileReadError
 
 #########################
 
-# Класс для использования log файла в качестве источника данных
+# Класс для использования бинарного файла в качестве источника данных
 class FileSource(BytesSource):
     _bin_file: io.BufferedReader
 
@@ -27,7 +28,13 @@ class FileSource(BytesSource):
         self._bin_file.close()
 
     def read_byte(self) -> bytes:
-        return self._bin_file.read(1)
+        try:
+            data = self._bin_file.read(1)
+            if not data:
+                raise FileReadError("Достигнут конец файла")
+            return data
+        except OSError as err:
+            raise FileReadError(f'Ошибка чтения файла: {err}', original_exception=err)
 
 
 # Класс для настройки FileSource

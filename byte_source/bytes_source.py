@@ -1,9 +1,5 @@
 # System imports
-import serial
 from abc import ABC, abstractmethod
-
-from byte_source.file_source import FileSource
-
 
 # External imports
 
