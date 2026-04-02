@@ -5,6 +5,7 @@ from typing import Optional
 # External imports
 
 # User imports
+from config import config
 from byte_source.bytes_source import BytesSource, BytesSourceFactory
 from utils import get_cache, save_cache, confirm_from_console
 from .utils import get_ComPorts
@@ -46,36 +47,37 @@ class ComPortSetting(BytesSourceFactory):
     def __init__(self):
         self._port_name: Optional[str] = None
         self._baudrate: Optional[int] = None
-        self._cache_data: dict[str, ...] = {}
         self._ports: dict[str, ...] = {}
 
     def configure_source(self):
-        self._ports = get_ComPorts()        # Список подключённых портов
-        self._cache_data = get_cache()      # Сохранённый кэш
-
-        try:
-            _cache_port = self._cache_data['ComPort']['port']
-
-            print(f'Использовать {_cache_port['name']}?\n'
-                  f'| desc = {_cache_port['desc']}\n'
-                  f'| hwid = {_cache_port['hwid']}\n'
-                  f'| baudrate = {_cache_port['baudrate']}')
-
+        com_port_config = config.com_port
+        if com_port_config.name and com_port_config.baudrate and com_port_config.name in self._ports:
+            print(f'Использовать {com_port_config.name}?\n'
+                  f'| desc = {com_port_config.desc}\n'
+                  f'| hwid = {com_port_config.hwid}\n'
+                  f'| baudrate = {com_port_config.baudrate}')
             if confirm_from_console():
-                self._port_name = _cache_port['name']
-                self._baudrate = _cache_port['baudrate']
-            else:
-                self._load_comport_from_console()
+                self._port_name = com_port_config.name
+                self._baudrate = com_port_config.baudrate
+                return
 
-        except KeyError:
-            self._load_comport_from_console()
+        self._load_comport_from_console()
 
     def get_bytes_source(self) -> BytesSource:
-        if self._port_name:
-            save_cache(self._cache_data)
-            return ComPort(self._port_name, self._baudrate)
-        else:
+        if not self._port_name or not self._baudrate:
             raise RuntimeError('Не выбран com порт!')
+
+        # Обновим конфиг
+        port_info = self._ports[self._port_name]
+        config.com_port.name = self._port_name
+        config.com_port.desc = port_info['desc']
+        config.com_port.hwid = port_info['hwid']
+        config.com_port.baudrate = self._baudrate
+
+        # Сохраняем изменения
+        config.save()
+
+        return ComPort(self._port_name, self._baudrate)
 
     def _load_comport_from_console(self):
 
@@ -99,25 +101,32 @@ class ComPortSetting(BytesSourceFactory):
 
         print('# -----------------------------------------')
 
-        port_num = int(input('Выберите номер порта: '))
-        port_name = port_list[port_num - 1]
+        try:
+            port_num = int(input('Выберите номер порта: '))
+            port_name = port_list[port_num - 1]
+        except IndexError:
+            print('# -----------------------------------------\n'
+                  'Неправильно выбран номер порта!\n'
+                  'Завершение программы...\n'
+                  '# -----------------------------------------\n')
+            exit(1)
 
         print('# -----------------------------------------')
 
-        baudrate_list = [
-            9600,
-            57600,
-            115200,
-            230400,
-            460800,
-            921600
-        ]
+        baudrate_list = config.com_port.baudrate_list
 
         print('Поддерживаемые скорости работы порта:')
         for i in range(len(baudrate_list)):
             print(f'| {i+1} -- {baudrate_list[i]}')
 
-        port_baudrate = baudrate_list[int(input('\nВыберите скорость работы порта: ')) - 1]
+        try:
+            port_baudrate = baudrate_list[int(input('\nВыберите скорость работы порта: ')) - 1]
+        except IndexError:
+            print('# -----------------------------------------\n'
+                  'Неправильно выбрана скорость работы порта!\n'
+                  'Завершение программы...\n'
+                  '# -----------------------------------------\n')
+            exit(1)
 
         print('# -----------------------------------------\n')
 
@@ -126,12 +135,3 @@ class ComPortSetting(BytesSourceFactory):
 
         self._port_name = port_name
         self._baudrate = port_baudrate
-
-        self._cache_data['ComPort'] = {
-            'port': {
-                'name': self._port_name,
-                'desc': self._ports[self._port_name]['desc'],
-                'hwid': self._ports[self._port_name]['hwid'],
-                'baudrate': port_baudrate
-            }
-        }
