@@ -1,11 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Модуль конфигурации COM-порта.
-
-Содержит модель ComPortConfig на основе Pydantic для хранения и валидации
-настроек последовательного порта. Все поля опциональны, что позволяет
-использовать конфигурацию как шаблон с возможностью частичного заполнения.
-"""
-
 # System imports
 from typing import Optional
 
@@ -16,13 +8,15 @@ from pydantic import BaseModel, Field, field_validator
 
 #############################################
 
+DEFAULT_BAUDRATES = [9600, 57600, 115200, 230400, 460800, 921600]
+
 class ComPortConfig(BaseModel):
     """Настройки COM-порта"""
 
     name: Optional[str] = None
     desc: Optional[str] = None
     hwid: Optional[str] = None
-    baudrate_list: list[int] = [9600, 57600, 115200, 230400, 460800, 921600]
+    baudrate_list: list[int] = Field(default_factory=lambda: DEFAULT_BAUDRATES.copy())
     baudrate: Optional[int] = Field(
         None,
         description="Скорость передачи данных (допустимые значения: 9600, 57600, 115200, 230400, 460800, 921600)"
@@ -30,8 +24,9 @@ class ComPortConfig(BaseModel):
 
     @field_validator('baudrate')
     @classmethod
-    def _validate_baudrate(cls, v: int) -> int:
-        allowed = [None, ] + cls.baudrate_list
-        if v not in allowed:
-            raise ValueError(f'baudrate должен быть одним из {allowed}')
+    def _validate_baudrate(cls, v: Optional[int]) -> Optional[int]:
+        if v is None:
+            return v
+        if v not in DEFAULT_BAUDRATES:
+            raise ValueError(f'baudrate должен быть одним из {DEFAULT_BAUDRATES}')
         return v

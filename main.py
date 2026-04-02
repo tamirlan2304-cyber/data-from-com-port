@@ -61,7 +61,7 @@ with bytes_source as bt_src:
         print()
         print('✅ Чтение данных завершено\n')
 
-    except (EOFError, SerialException) as err:
+    except ReadError as err:
         print(f'Ошибка чтения пакета #{decoder.data_len}\n'
               f'Описание ошибки:\n {err}')
         print(f'Проводить анализ прочитанных данных?')

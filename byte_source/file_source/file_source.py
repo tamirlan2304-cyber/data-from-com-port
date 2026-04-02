@@ -43,7 +43,7 @@ class FileSourceSetting(BytesSourceFactory):
         self._file_path: Optional[Path] = None
 
     def configure_source(self):
-        cached_path = config.file_source.cached_path
+        cached_path = config.file_source.filename
 
         if cached_path and cached_path.is_file():
             print(f'Использовать файл "{cached_path}" в качестве источника данных?')
