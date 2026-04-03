@@ -19,7 +19,7 @@ class ComPortConfig(BaseModel):
     baudrate_list: list[int] = Field(default_factory=lambda: DEFAULT_BAUDRATES.copy())
     baudrate: Optional[int] = Field(
         None,
-        description="Скорость передачи данных (допустимые значения: 9600, 57600, 115200, 230400, 460800, 921600)"
+        description=f"Скорость передачи данных (допустимые значения: {DEFAULT_BAUDRATES})"
     )
 
     @field_validator('baudrate')

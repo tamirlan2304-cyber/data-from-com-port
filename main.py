@@ -5,7 +5,6 @@ from pathlib import Path
 
 # External imports
 import numpy as np
-from serial import SerialException
 
 # User imports
 from decoding import DecoderProtocol, GyronavtDecoder, GyronavtData
@@ -14,7 +13,7 @@ from byte_source.com_port import ComPortSetting
 from byte_source.file_source import FileSourceSetting
 from plotting import Plotter, CanvasConfig, color_scheme
 from frequency_analysis import FrequencyAnalyser
-from utils import float_to_csv_format, confirm_from_console
+from utils import confirm_from_console
 
 #############################################
 # Константы для работы программы
